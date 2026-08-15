@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>隨身多國語言個人病歷</title>
+<style>
+:root{--bg:#f5f7f7;--card:#fff;--text:#172121;--muted:#657272;--accent:#0f766e;--border:#dfe6e5;--danger:#b42318}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif}
+header{background:var(--accent);color:white;padding:22px 16px 18px;position:sticky;top:0;z-index:5}
+.wrap{max-width:760px;margin:auto}.title{font-size:24px;font-weight:800}.sub{opacity:.9;font-size:13px;margin-top:4px}
+main{padding:14px 12px 40px}.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 2px 8px #00000008}
+h2{font-size:18px;margin:0 0 12px} label{display:block;font-size:13px;color:var(--muted);font-weight:700;margin:11px 0 5px}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;font:inherit;background:white;color:var(--text)}
+textarea{min-height:90px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:750;cursor:pointer}.primary{background:var(--accent);color:#fff}.secondary{background:#e8efee;color:#17433f}.danger{background:#fff0ee;color:var(--danger)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.lang{display:flex;gap:6px;margin-top:12px}.lang button{background:#ffffff22;color:white;border:1px solid #ffffff55}.lang button.active{background:white;color:var(--accent)}
+.notice{font-size:12px;color:var(--muted);line-height:1.55}.urgent{border-left:4px solid #d92d20}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 30px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.title{font-size:21px}}
+@media print{header,.actions,.lang,.notice,footer{display:none!important}body{background:white}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="title" id="appTitle">隨身多國語言個人病歷</div>
+<div class="sub" id="appSub">方便看診時快速出示｜資料儲存在本裝置</div>
+<div class="lang">
+<button onclick="setLang('zh')" id="lzh">繁中</button>
+<button onclick="setLang('en')" id="len">English</button>
+<button onclick="setLang('ja')" id="lja">日本語</button>
+</div>
+</div>
+</header>
+
+<main class="wrap">
+<div class="card urgent">
+<h2 data-i18n="emergency">緊急資訊</h2>
+<div class="grid">
+<div><label data-i18n="name">姓名</label><input id="name" autocomplete="name"></div>
+<div><label data-i18n="blood">血型</label><input id="blood"></div>
+</div>
+<label data-i18n="allergy">過敏</label><textarea id="allergy"></textarea>
+<label data-i18n="emergencyContact">緊急聯絡人</label><input id="emergencyContact">
+</div>
+
+<div class="card">
+<h2 data-i18n="history">重要病史</h2>
+<label data-i18n="conditions">疾病／診斷</label><textarea id="conditions"></textarea>
+<label data-i18n="surgeries">手術／住院</label><textarea id="surgeries"></textarea>
+<label data-i18n="other">其他重要資訊</label><textarea id="other"></textarea>
+</div>
+
+<div class="card">
+<h2 data-i18n="meds">目前用藥</h2>
+<label data-i18n="medsHint">藥名、劑量、頻率</label><textarea id="meds"></textarea>
+</div>
+
+<div class="card">
+<h2 data-i18n="tests">重要檢查</h2>
+<label data-i18n="testsHint">檢查名稱、日期、結果摘要</label><textarea id="tests"></textarea>
+</div>
+
+<div class="card">
+<h2 data-i18n="preferences">看診偏好／備註</h2>
+<textarea id="notes"></textarea>
+</div>
+
+<div class="card">
+<div class="actions">
+<button class="primary" onclick="save()" data-i18n="save">儲存</button>
+<button class="secondary" onclick="window.print()" data-i18n="print">列印／存成 PDF</button>
+<button class="secondary" onclick="exportData()" data-i18n="export">匯出備份</button>
+<button class="secondary" onclick="document.getElementById('file').click()" data-i18n="import">匯入備份</button>
+<button class="danger" onclick="clearData()" data-i18n="clear">清除資料</button>
+<input id="file" type="file" accept="application/json" hidden onchange="importData(event)">
+</div>
+<p class="notice" id="privacy">隱私提醒：資料只儲存在此瀏覽器的本機儲存空間。清除瀏覽器資料、換裝置或無痕模式可能會使資料消失；請定期匯出備份。此網站不是醫療診斷或急救工具。</p>
+</div>
+</main>
+<footer id="footer">個人病歷卡｜請自行確認資料正確性</footer>
+
+<script>
+const fields=["name","blood","allergy","emergencyContact","conditions","surgeries","other","meds","tests","notes"];
+const T={
+zh:{title:"隨身多國語言個人病歷",sub:"方便看診時快速出示｜資料儲存在本裝置",emergency:"緊急資訊",name:"姓名",blood:"血型",allergy:"過敏",emergencyContact:"緊急聯絡人",history:"重要病史",conditions:"疾病／診斷",surgeries:"手術／住院",other:"其他重要資訊",meds:"目前用藥",medsHint:"藥名、劑量、頻率",tests:"重要檢查",testsHint:"檢查名稱、日期、結果摘要",preferences:"看診偏好／備註",save:"儲存",print:"列印／存成 PDF",export:"匯出備份",import:"匯入備份",clear:"清除資料",privacy:"隱私提醒：資料只儲存在此瀏覽器的本機儲存空間。清除瀏覽器資料、換裝置或無痕模式可能會使資料消失；請定期匯出備份。此網站不是醫療診斷或急救工具。",footer:"個人病歷卡｜請自行確認資料正確性"},
+en:{title:"Personal Medical Card",sub:"Quick to show at appointments | Stored on this device",emergency:"Emergency Information",name:"Name",blood:"Blood type",allergy:"Allergies",emergencyContact:"Emergency contact",history:"Medical History",conditions:"Conditions / diagnoses",surgeries:"Surgeries / hospitalizations",other:"Other important information",meds:"Current Medications",medsHint:"Medication, dose, frequency",tests:"Important Tests",testsHint:"Test, date, brief result",preferences:"Care Preferences / Notes",save:"Save",print:"Print / Save as PDF",export:"Export Backup",import:"Import Backup",clear:"Clear Data",privacy:"Privacy: Data is stored only in this browser on this device. Clearing browser data, changing devices, or private browsing may remove it. Export a backup regularly. This site is not a diagnostic or emergency-care tool.",footer:"Personal medical card | Please verify all information"},
+ja:{title:"携帯用 多言語メディカルカード",sub:"受診時にすぐ提示｜この端末に保存",emergency:"緊急情報",name:"氏名",blood:"血液型",allergy:"アレルギー",emergencyContact:"緊急連絡先",history:"重要な病歴",conditions:"病気／診断",surgeries:"手術／入院",other:"その他の重要情報",meds:"現在の服薬",medsHint:"薬名、用量、頻度",tests:"重要な検査",testsHint:"検査名、日付、結果の要約",preferences:"受診時の希望／メモ",save:"保存",print:"印刷／PDF保存",export:"バックアップを出力",import:"バックアップを読込",clear:"データを削除",privacy:"プライバシー：データはこの端末のブラウザ内にのみ保存されます。ブラウザデータの削除、端末変更、シークレットモードではデータが失われる場合があります。定期的にバックアップしてください。このサイトは診断や緊急医療のためのものではありません。",footer:"個人メディカルカード｜情報が正しいことをご確認ください"}};
+let lang=localStorage.getItem("pmc_lang")||"zh";
+function setLang(x){lang=x;localStorage.setItem("pmc_lang",x);const t=T[x];document.documentElement.lang=x==="zh"?"zh-Hant":x==="ja"?"ja":"en";document.getElementById("appTitle").textContent=t.title;document.getElementById("appSub").textContent=t.sub;document.getElementById("privacy").textContent=t.privacy;document.getElementById("footer").textContent=t.footer;document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=t[e.dataset.i18n]);["zh","en","ja"].forEach(a=>document.getElementById("l"+a).classList.toggle("active",a===x));}
+function save(){const d={};fields.forEach(f=>d[f]=document.getElementById(f).value);localStorage.setItem("pmc_data",JSON.stringify(d));alert(lang==="zh"?"已儲存":"Saved");}
+function load(){try{const d=JSON.parse(localStorage.getItem("pmc_data")||"{}");fields.forEach(f=>{if(d[f]!=null)document.getElementById(f).value=d[f]})}catch(e){}}
+function exportData(){save();const blob=new Blob([localStorage.getItem("pmc_data")||"{}"],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="personal-medical-card-backup.json";a.click();URL.revokeObjectURL(a.href)}
+function importData(e){const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);fields.forEach(f=>{document.getElementById(f).value=d[f]||""});save()}catch(err){alert("Invalid backup file")}};r.readAsText(file)}
+function clearData(){if(confirm(lang==="zh"?"確定要清除本機資料嗎？":"Clear all local data?")){localStorage.removeItem("pmc_data");fields.forEach(f=>document.getElementById(f).value="")}}
+setLang(lang);load();
+</script>
+</body>
+</html>
